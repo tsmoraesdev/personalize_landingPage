@@ -1,16 +1,70 @@
+# Ambiente de desenvolvimento: app (Next.js) + MySQL.
+#   docker compose up --build            -> app em http://localhost:3000
+#   docker compose --profile prod up --build app-prod   -> imagem de produção em http://localhost:3001
+#
+# Crie o arquivo .env a partir de .env.example (opcional em desenvolvimento).
+
 services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-personalize}
+      MYSQL_USER: ${MYSQL_USER:-personalize}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-personalize}
+      TZ: UTC
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   app:
     build:
       context: .
       dockerfile: Dockerfile
-
+      target: dev
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: mysql://${MYSQL_USER:-personalize}:${MYSQL_PASSWORD:-personalize}@db:3306/${MYSQL_DATABASE:-personalize}
+      APP_URL: ${APP_URL:-http://localhost:3000}
     ports:
       - "3000:3000"
-
     volumes:
       - .:/app
       - /app/node_modules
       - /app/.next
+    command: sh -c "node scripts/migrate.mjs && npm run dev"
 
-    command: npm run dev
-    
+  # Imagem de produção (a mesma usada no deploy). Não sobe por padrão.
+  app-prod:
+    profiles: ["prod"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: mysql://${MYSQL_USER:-personalize}:${MYSQL_PASSWORD:-personalize}@db:3306/${MYSQL_DATABASE:-personalize}
+      APP_URL: ${APP_URL:-http://localhost:3001}
+    ports:
+      - "3001:3000"
+
+volumes:
+  db_data:
