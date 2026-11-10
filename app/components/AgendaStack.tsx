@@ -91,6 +91,8 @@ export default function AgendaStack() {
                   href={whatsappProductLink(product.name)}
                   target="_blank"
                   rel="noreferrer"
+                  data-track="clicou_whatsapp"
+                  data-product={product.slug}
                 >
                   Pedir pelo WhatsApp ↗
                 </a>
