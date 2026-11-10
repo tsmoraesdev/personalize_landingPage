@@ -1150,3 +1150,120 @@ button.button:disabled {
   font-size: 1.15rem;
   color: var(--cyan);
 }
+
+.checkout-summary {
+  margin: 0;
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #0c0b1c;
+}
+
+.checkout-summary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.checkout-summary dt {
+  color: var(--muted);
+}
+
+.checkout-summary dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.checkout-secure {
+  margin: 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* página do pedido */
+.order-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px var(--pad-x);
+  background: radial-gradient(ellipse at 50% 0%, #2a1a4d, transparent 60%), var(--bg);
+}
+
+.order-card {
+  width: min(520px, 100%);
+  padding: 36px 30px;
+  border: 1px solid rgba(182, 156, 255, 0.3);
+  border-radius: 22px;
+  background: #14122a;
+  text-align: center;
+}
+
+.order-card h1 {
+  margin: 14px 0 8px;
+  font-size: clamp(1.8rem, 5vw, 2.4rem);
+  line-height: 1.1;
+}
+
+.order-card p {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.order-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 50%;
+  font-size: 1.8rem;
+  background: rgba(116, 230, 255, 0.12);
+  color: var(--cyan);
+}
+
+.order-icon.is-error {
+  background: rgba(255, 122, 133, 0.12);
+  color: #ff9aa3;
+}
+
+.order-icon.is-wait::after {
+  content: "";
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(182, 156, 255, 0.3);
+  border-top-color: var(--lilac);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.order-summary {
+  margin: 22px 0;
+  text-align: left;
+}
+
+.order-actions {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.order-actions .button {
+  width: 100%;
+  justify-content: space-between;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-icon.is-wait::after {
+    animation: none;
+  }
+}

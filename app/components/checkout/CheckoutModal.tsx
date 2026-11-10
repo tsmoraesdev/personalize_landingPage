@@ -134,6 +134,19 @@ export default function CheckoutModal({ productSlug, onClose }: { productSlug: s
     }
   }
 
+  async function goToPayment() {
+    setBusy(true);
+    setFormError(null);
+    try {
+      const res = await api<{ initPoint: string }>("/api/payments", { body: { productSlug } });
+      track("iniciou_checkout", { product: productSlug });
+      window.location.assign(res.initPoint);
+    } catch (err) {
+      setFormError(err instanceof ApiError ? err.message : "Não foi possível abrir o pagamento.");
+      setBusy(false);
+    }
+  }
+
   return (
     <dialog ref={dialogRef} className="checkout-dialog" onClose={onClose} onCancel={onClose} aria-labelledby="checkout-title">
       <div className="checkout-card">
@@ -254,6 +267,29 @@ export default function CheckoutModal({ productSlug, onClose }: { productSlug: s
         {step === "verified" && (
           <div className="checkout-step">
             <p className="checkout-ok">✔ E-mail verificado!</p>
+
+            <dl className="checkout-summary">
+              <div>
+                <dt>Produto</dt>
+                <dd>{product.name}</dd>
+              </div>
+              <div>
+                <dt>Total</dt>
+                <dd>{formatPrice(product.priceCents)}</dd>
+              </div>
+            </dl>
+
+            {formError && (
+              <p className="form-error" role="alert">
+                {formError}
+              </p>
+            )}
+
+            <button className="button button-accent checkout-submit" disabled={busy} onClick={goToPayment}>
+              {busy ? "Abrindo pagamento..." : "Ir para o pagamento"}
+              <span>→</span>
+            </button>
+            <p className="checkout-secure">🔒 Pagamento seguro processado pelo Mercado Pago.</p>
           </div>
         )}
       </div>
