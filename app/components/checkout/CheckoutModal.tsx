@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import OtpInput from "./OtpInput";
 import { products } from "../../data/products";
 import { formatPrice } from "../../lib/config";
 import { track } from "../../lib/analytics";
 import { ApiError, api } from "../../lib/client/api";
-import { formatWhatsapp, validateLead, type FieldErrors } from "../../lib/validation";
+import { validateLead, type FieldErrors } from "../../lib/validation";
 
-type Step = "lead" | "received";
+type Step = "lead" | "otp" | "verified";
 
 /** Máscara enquanto digita: (92) 99999-9999 */
 function maskPhone(value: string): string {
@@ -18,6 +19,21 @@ function maskPhone(value: string): string {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
+/** Relógio que atualiza duas vezes por segundo enquanto o modal está aberto. */
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
+/** Segundos restantes até `deadline` (timestamp em ms). */
+const secondsLeft = (deadline: number | null, now: number) => (deadline ? Math.max(0, Math.ceil((deadline - now) / 1000)) : 0);
+
+const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+
 export default function CheckoutModal({ productSlug, onClose }: { productSlug: string; onClose: () => void }) {
   const product = products.find((p) => p.slug === productSlug);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -27,7 +43,14 @@ export default function CheckoutModal({ productSlug, onClose }: { productSlug: s
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [savedPhone, setSavedPhone] = useState("");
+  const [maskedEmail, setMaskedEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [resendAt, setResendAt] = useState<number | null>(null);
+  const now = useNow();
+  const expiresIn = secondsLeft(expiresAt, now);
+  const resendIn = secondsLeft(resendAt, now);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -54,11 +77,58 @@ export default function CheckoutModal({ productSlug, onClose }: { productSlug: s
     try {
       await api("/api/leads", { body: parsed.value });
       track("enviou_formulario", { product: productSlug });
-      setSavedPhone(parsed.value.whatsapp);
-      setStep("received");
+      await requestCode();
+      setStep("otp");
     } catch (err) {
       if (err instanceof ApiError && err.fields) setErrors(err.fields);
       else setFormError(err instanceof ApiError ? err.message : "Algo deu errado. Tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Pede o envio do OTP. Se acabou de ser enviado (cooldown), apenas segue para a digitação. */
+  async function requestCode() {
+    try {
+      const res = await api<{ email: string; expiresInSeconds: number; resendInSeconds: number }>("/api/email/send-code", {
+        method: "POST",
+        body: {},
+      });
+      setMaskedEmail(res.email);
+      setExpiresAt(Date.now() + res.expiresInSeconds * 1000);
+      setResendAt(Date.now() + res.resendInSeconds * 1000);
+      setCode("");
+      setCodeError(null);
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "RESEND_TOO_SOON") return;
+      throw err;
+    }
+  }
+
+  async function resend() {
+    setCodeError(null);
+    setBusy(true);
+    try {
+      await requestCode();
+    } catch (err) {
+      setCodeError(err instanceof ApiError ? err.message : "Não foi possível reenviar o código.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitCode(value: string) {
+    if (busy || value.length !== 6) return;
+    setBusy(true);
+    setCodeError(null);
+    try {
+      await api("/api/email/verify", { body: { code: value } });
+      track("email_verificado", { product: productSlug });
+      setStep("verified");
+    } catch (err) {
+      setCodeError(err instanceof ApiError ? err.message : "Não foi possível verificar o código.");
+      if (err instanceof ApiError && err.code !== "CODE_INVALID") setCode("");
+      else setCode("");
     } finally {
       setBusy(false);
     }
@@ -138,11 +208,52 @@ export default function CheckoutModal({ productSlug, onClose }: { productSlug: s
           </form>
         )}
 
-        {step === "received" && (
-          <div className="checkout-done">
-            <p>
-              Obrigado, <strong>{form.name.split(" ")[0]}</strong>! Registramos seus dados ({formatWhatsapp(savedPhone)}).
+        {step === "otp" && (
+          <div className="checkout-step">
+            <p className="checkout-lead">
+              Enviamos um código de 6 números para <strong>{maskedEmail}</strong>.
             </p>
+
+            <OtpInput
+              value={code}
+              onChange={(v) => {
+                setCode(v);
+                setCodeError(null);
+                if (v.length === 6) void submitCode(v);
+              }}
+              disabled={busy}
+              invalid={!!codeError}
+            />
+
+            {codeError && (
+              <p className="form-error" role="alert">
+                {codeError}
+              </p>
+            )}
+
+            <p className="checkout-timer" aria-live="polite">
+              {expiresIn > 0 ? `O código expira em ${mmss(expiresIn)}` : "O código expirou. Peça um novo código."}
+            </p>
+
+            <button className="button button-accent checkout-submit" disabled={busy || code.length !== 6} onClick={() => submitCode(code)}>
+              {busy ? "Verificando..." : "Verificar e-mail"}
+              <span>→</span>
+            </button>
+
+            <div className="checkout-links">
+              <button type="button" className="link-button" onClick={resend} disabled={busy || resendIn > 0}>
+                {resendIn > 0 ? `Reenviar código em ${resendIn}s` : "Reenviar código"}
+              </button>
+              <button type="button" className="link-button" onClick={() => setStep("lead")} disabled={busy}>
+                Alterar e-mail
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === "verified" && (
+          <div className="checkout-step">
+            <p className="checkout-ok">✔ E-mail verificado!</p>
           </div>
         )}
       </div>
