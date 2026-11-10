@@ -1,0 +1,916 @@
+@import "tailwindcss";
+
+/* =========================================================
+   VARIÁVEIS  (mexa aqui para trocar cores, fontes e espaços)
+========================================================= */
+
+:root {
+  --bg: #090914;
+  --bg-2: #100f1f;
+  --ink: #f7f4ff;
+  --muted: #b8b4d0;
+  --line: #302b4d;
+  --lilac: #b69cff;
+  --cyan: #74e6ff;
+
+  --header-h: 76px;
+  --pad-x: clamp(20px, 7vw, 120px);
+
+  /* fontes (carregadas no layout.tsx) */
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-body: "Outfit Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* =========================================================
+   BASE
+========================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 12px);
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  margin: 0;
+}
+
+em {
+  font-style: italic;
+  color: var(--lilac);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/*
+  IMPORTANTE: "clip" e não "hidden".
+  overflow:hidden num elemento pai quebra o position:sticky
+  da seção das agendas (ela deixaria de "grudar" na tela).
+*/
+.dark-site {
+  overflow-x: clip;
+}
+
+/* texto pequeno em maiúsculas usado acima dos títulos */
+.hero-overline,
+.stack-heading > span,
+.manifesto-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: var(--cyan);
+}
+
+/* =========================================================
+   CABEÇALHO
+========================================================= */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--header-h);
+  padding: 0 var(--pad-x);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  background: rgba(9, 9, 20, 0.78);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid rgba(182, 156, 255, 0.16);
+}
+
+.top-logo {
+  height: 40px;
+  width: auto;
+}
+
+.simple-nav {
+  display: flex;
+  gap: clamp(22px, 3.2vw, 44px);
+  font-size: 0.95rem;
+}
+
+.simple-nav a {
+  padding: 8px 2px;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+
+.simple-nav a:hover {
+  color: var(--ink);
+}
+
+.header-whatsapp {
+  justify-self: end;
+  padding: 10px 20px;
+  border: 1px solid rgba(116, 230, 255, 0.45);
+  border-radius: 999px;
+  color: var(--cyan);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background 0.25s, color 0.25s;
+}
+
+.header-whatsapp:hover {
+  background: var(--cyan);
+  color: #0a0a18;
+}
+
+/* =========================================================
+   BOTÕES
+========================================================= */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 16px 16px 26px;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s;
+}
+
+.button span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(9, 9, 20, 0.16);
+  font-size: 1rem;
+  transition: transform 0.3s var(--ease);
+}
+
+.button-accent {
+  background: linear-gradient(105deg, var(--lilac), var(--cyan));
+  color: #0d0b1d;
+  box-shadow: 0 10px 30px rgba(116, 230, 255, 0.16);
+}
+
+.button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 40px rgba(182, 156, 255, 0.35);
+}
+
+.button:hover span {
+  transform: scale(1.12);
+}
+
+/* =========================================================
+   REVEAL  (entrada suave quando o bloco aparece na tela)
+========================================================= */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease),
+    filter 0.9s var(--ease);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: calc(100svh - var(--header-h));
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+  padding: clamp(48px, 8vh, 96px) var(--pad-x) clamp(96px, 14vh, 128px);
+}
+
+.hero-background-image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url("/agenda-background.webp") center / cover no-repeat;
+  animation: bg-settle 2.6s var(--ease) both;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, var(--bg) 0%, transparent 30%),
+    linear-gradient(
+      90deg,
+      rgba(9, 9, 20, 0.96) 0%,
+      rgba(9, 9, 20, 0.86) 38%,
+      rgba(9, 9, 20, 0.55) 72%,
+      rgba(9, 9, 20, 0.42) 100%
+    );
+}
+
+.hero-copy {
+  max-width: 36rem;
+}
+
+.hero h1 {
+  font-size: clamp(3.1rem, 7.2vw, 6.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  margin: 22px 0 26px;
+}
+
+.hero-copy p {
+  margin: 0 0 38px;
+  max-width: 26rem;
+  font-size: clamp(1.08rem, 1.5vw, 1.25rem);
+  line-height: 1.65;
+  color: #dad5ef;
+}
+
+/* entrada em sequência: etiqueta → título → texto → botão */
+.hero-copy > .reveal:nth-child(1) { transition-delay: 0.1s; }
+.hero-copy > .reveal:nth-child(2) { transition-delay: 0.24s; }
+.hero-copy > .reveal:nth-child(3) { transition-delay: 0.42s; }
+.hero-copy > .reveal:nth-child(4) { transition-delay: 0.58s; }
+
+.hero-title-reveal {
+  transform: translateY(44px);
+  filter: blur(10px);
+}
+
+.hero-product-area {
+  display: grid;
+  place-items: center;
+  animation: product-in 1.3s 0.35s var(--ease) both;
+}
+
+.hero-product-frame {
+  position: relative;
+  width: min(100%, 440px);
+  padding: 10px;
+  border-radius: 6px;
+  background: linear-gradient(145deg, #cbb8ff, #8fe9ff);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6), 0 0 60px rgba(182, 156, 255, 0.28);
+  transform: rotate(3deg);
+  animation: float 7s ease-in-out 1.7s infinite;
+}
+
+.hero-product-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(130deg, rgba(255, 255, 255, 0.22), transparent 38%);
+  pointer-events: none;
+}
+
+.hero-product-frame img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.hero-scroll {
+  position: absolute;
+  left: var(--pad-x);
+  bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  color: var(--muted);
+}
+
+.hero-scroll i {
+  display: block;
+  width: 1px;
+  height: 46px;
+  background: linear-gradient(var(--cyan), transparent);
+  transform-origin: top;
+  animation: scroll-line 2.4s var(--ease) infinite;
+}
+
+@keyframes bg-settle {
+  from { transform: scale(1.12); }
+  to   { transform: scale(1); }
+}
+
+@keyframes product-in {
+  from { opacity: 0; transform: translateY(48px) scale(0.95); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes float {
+  0%, 100% { transform: rotate(3deg) translateY(0); }
+  50%      { transform: rotate(2deg) translateY(-14px); }
+}
+
+@keyframes scroll-line {
+  0%   { transform: scaleY(0); opacity: 1; }
+  60%  { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* =========================================================
+   COLEÇÃO — AGENDAS QUE SE ESPALHAM NO SCROLL
+   O JavaScript só atualiza a variável --spread (0 → 1).
+   Todo o movimento é calculado aqui, em CSS.
+========================================================= */
+
+.agenda-stack-section {
+  position: relative;
+  height: 260vh; /* quanto maior, mais devagar a animação */
+  background: radial-gradient(ellipse at 50% 28%, #1f1440 0%, var(--bg) 62%);
+}
+
+.agenda-stack-sticky {
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100svh - var(--header-h));
+  overflow: clip;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  padding: clamp(20px, 4vh, 44px) var(--pad-x) 0;
+}
+
+.stack-heading {
+  text-align: center;
+}
+
+.stack-heading h2 {
+  margin-top: 14px;
+  font-size: clamp(2rem, min(4.6vw, 7.6svh), 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.agenda-stack {
+  --spread: 0;
+  --card-w: clamp(220px, min(26vw, 34svh), 340px);
+  --card-bar: 104px;
+  --shift-x: calc(var(--card-w) * 0.9); /* quanto as laterais se afastam */
+  --shift-y: 48px;                      /* quanto elas descem */
+
+  position: relative;
+  align-self: start;
+  margin-top: clamp(16px, 3.5vh, 48px);
+  width: var(--card-w);
+  height: calc(var(--card-w) + var(--card-bar));
+}
+
+.stack-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(182, 156, 255, 0.3);
+  background: #15132b;
+  box-shadow: 0 34px 60px -22px rgba(0, 0, 0, 0.85);
+  transform-origin: 50% 90%;
+  will-change: transform;
+  transition: transform 0.2s ease-out, box-shadow 0.3s, border-color 0.3s;
+}
+
+.stack-card:hover {
+  border-color: var(--lilac);
+  box-shadow: 0 34px 60px -22px rgba(0, 0, 0, 0.85), 0 0 40px rgba(182, 156, 255, 0.25);
+}
+
+.stack-card img {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.stack-card-bottom {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 0 18px;
+  text-align: center;
+}
+
+.stack-card-bottom h3 {
+  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+  line-height: 1.15;
+}
+
+.stack-card-bottom a {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--cyan);
+  border-bottom: 1px solid rgba(116, 230, 255, 0.4);
+  transition: border-color 0.2s;
+}
+
+.stack-card-bottom a:hover {
+  border-bottom-color: var(--cyan);
+}
+
+/* pose inicial: pilha levemente bagunçada */
+.stack-card-1 { z-index: 1; rotate: -2deg; }
+.stack-card-2 { z-index: 2; }
+.stack-card-3 { z-index: 1; rotate: 2deg; }
+
+/* movimento ligado à rolagem */
+.stack-card-1 {
+  transform:
+    translate(calc(var(--spread) * var(--shift-x) * -1), calc(var(--spread) * var(--shift-y)))
+    rotate(calc(var(--spread) * -8deg))
+    scale(calc(1 - var(--spread) * 0.03));
+}
+
+.stack-card-2 {
+  transform:
+    translateY(calc(var(--spread) * -6px))
+    rotate(calc(var(--spread) * 2deg))
+    scale(calc(1 + var(--spread) * 0.02));
+}
+
+.stack-card-3 {
+  transform:
+    translate(calc(var(--spread) * var(--shift-x)), calc(var(--spread) * var(--shift-y)))
+    rotate(calc(var(--spread) * 9deg))
+    scale(calc(1 - var(--spread) * 0.03));
+}
+
+.stack-scroll-indicator {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  letter-spacing: 0.26em;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.stack-scroll-indicator span {
+  font-size: 1.1rem;
+  color: var(--cyan);
+  animation: nudge 1.8s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(6px); }
+}
+
+/* =========================================================
+   MANIFESTO
+========================================================= */
+
+.manifesto {
+  padding: clamp(80px, 14vw, 160px) var(--pad-x);
+  text-align: center;
+  background: linear-gradient(180deg, var(--bg) 0%, #1a1233 50%, var(--bg-2) 100%);
+}
+
+.manifesto-kicker {
+  margin-bottom: 28px;
+}
+
+.manifesto h2 {
+  margin: 0 auto;
+  font-size: clamp(2rem, 5.2vw, 4.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* =========================================================
+   VÍDEO (INSTAGRAM)
+========================================================= */
+
+.reel-section {
+  display: grid;
+  grid-template-columns: 1fr minmax(300px, 400px);
+  align-items: center;
+  gap: clamp(32px, 8vw, 120px);
+  padding: clamp(72px, 10vw, 140px) var(--pad-x);
+  background: radial-gradient(ellipse at 80% 50%, #261845, var(--bg-2) 65%);
+}
+
+.reel-copy h2 {
+  margin: 18px 0 32px;
+  font-size: clamp(2.2rem, 4.4vw, 3.8rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.reel-frame {
+  min-height: 420px;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(182, 156, 255, 0.35);
+  background: radial-gradient(ellipse at 50% 40%, #39205b, #0d0c18 70%);
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8), 0 0 60px rgba(182, 156, 255, 0.16);
+}
+
+.reel-frame iframe {
+  display: block;
+  width: 100%;
+  height: 640px;
+  border: 0;
+}
+
+.reel-frame-wrap {
+  transition-delay: 0.15s;
+}
+
+/* =========================================================
+   CHAMADA FINAL
+========================================================= */
+
+.final-cta {
+  padding: clamp(80px, 12vw, 150px) var(--pad-x);
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 100%, #2a1a4d, transparent 70%),
+    var(--bg-2);
+}
+
+.final-cta h2 {
+  margin: 20px 0;
+  font-size: clamp(2.6rem, 6.4vw, 5.6rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.final-cta p {
+  margin: 0 auto 38px;
+  max-width: 28rem;
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+
+.final-button {
+  padding: 20px 20px 20px 34px;
+  font-size: 1.05rem;
+}
+
+/* =========================================================
+   RODAPÉ
+========================================================= */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px var(--pad-x);
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.footer-brand img {
+  height: 34px;
+  width: auto;
+}
+
+.footer a:last-child {
+  color: var(--cyan);
+}
+
+/* botão fixo do celular (escondido no computador) */
+.mobile-sticky-cta {
+  display: none;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    padding-top: 56px;
+  }
+
+  .hero-copy {
+    max-width: 100%;
+  }
+
+  .hero-product-area {
+    margin-top: 12px;
+  }
+
+  .hero-product-frame {
+    width: min(100%, 380px);
+  }
+
+  .reel-section {
+    grid-template-columns: 1fr;
+  }
+
+  .reel-frame-wrap {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+}
+
+/* =========================================================
+   CELULAR
+========================================================= */
+
+@media (max-width: 640px) {
+  :root {
+    --header-h: 68px;
+  }
+
+  .site-header {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .top-logo {
+    height: 34px;
+  }
+
+  .simple-nav,
+  .hero-scroll {
+    display: none;
+  }
+
+  .hero {
+    padding-bottom: 72px;
+  }
+
+  .agenda-stack-sticky {
+    padding-bottom: 76px; /* espaço para o botão fixo */
+  }
+
+  .agenda-stack {
+    --card-w: min(58vw, 31svh);
+    --card-bar: 96px;
+    --shift-x: 11vw;
+    --shift-y: 48px;
+    align-self: center;
+    margin-top: 0;
+  }
+
+  .stack-card-bottom {
+    padding: 0 14px;
+  }
+
+  .reel-frame iframe {
+    height: 560px;
+  }
+
+  .footer {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-sticky-cta {
+    position: fixed;
+    z-index: 40;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 22px;
+    border-radius: 999px;
+    background: linear-gradient(105deg, var(--lilac), var(--cyan));
+    color: #0d0b1d;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* celulares de tela baixa (ex.: iPhone SE, Android pequenos) */
+@media (max-width: 640px) and (max-height: 700px) {
+  .agenda-stack {
+    --card-w: min(54vw, 27svh);
+    --card-bar: 88px;
+    --shift-y: 34px;
+  }
+}
+
+/* =========================================================
+   SEM JAVASCRIPT / MOVIMENTO REDUZIDO
+   (se o sistema do visitante pede menos animação, o site
+   respeita: entradas e flutuação desligam, mas o conteúdo
+   continua visível e as agendas ainda abrem ao rolar)
+========================================================= */
+
+@media (scripting: none) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+
+  .hero-background-image,
+  .hero-product-area,
+  .hero-product-frame,
+  .hero-scroll i,
+  .stack-scroll-indicator span {
+    animation: none;
+  }
+
+  .stack-card {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   PRODUTOS — PREÇO, BENEFÍCIOS E BOTÃO DE COMPRA
+========================================================= */
+
+.products-section {
+  padding: clamp(72px, 10vw, 140px) var(--pad-x);
+  background: linear-gradient(180deg, var(--bg) 0%, #120d26 100%);
+}
+
+.products-heading {
+  text-align: center;
+  margin-bottom: clamp(36px, 6vw, 72px);
+}
+
+.products-heading h2 {
+  margin-top: 16px;
+  font-size: clamp(2.2rem, 5vw, 4.2rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 32px);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.product-reveal {
+  display: flex;
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(182, 156, 255, 0.28);
+  background: #14122a;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.product-card:hover {
+  border-color: var(--lilac);
+  box-shadow: 0 24px 60px -24px rgba(182, 156, 255, 0.4);
+}
+
+.product-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.product-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 22px 24px;
+}
+
+.product-body h3 {
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.product-body p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.product-body ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: 0.93rem;
+}
+
+.product-body li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.product-body li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.product-price {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.product-price strong {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+.product-actions {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+.product-whatsapp {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--cyan);
+  border-bottom: 1px solid rgba(116, 230, 255, 0.4);
+}
+
+@media (max-width: 900px) {
+  .products-grid {
+    grid-template-columns: 1fr;
+    max-width: 440px;
+  }
+}
