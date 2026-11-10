@@ -1,0 +1,36 @@
+import { AppError } from "@/app/lib/errors";
+import { apiHandler } from "@/app/lib/http";
+import { orderNumber } from "@/app/lib/config";
+import { getLeadSession, isAdmin } from "@/app/lib/session";
+import { getLeadById } from "@/app/lib/services/leads";
+import { getOrderByPublicId } from "@/app/lib/services/orders";
+import { buildReceiptPdf } from "@/app/lib/services/pdf";
+
+export const dynamic = "force-dynamic";
+
+/** GET /api/orders/{id}/receipt — comprovante em PDF (somente pedidos PAGO; dono do pedido ou admin). */
+export const GET = apiHandler<{ params: Promise<{ publicId: string }> }>("orders.receipt", async (_request, { params }) => {
+  const { publicId } = await params;
+  const order = await getOrderByPublicId(publicId);
+  if (!order) throw new AppError(404, "ORDER_NOT_FOUND", "Pedido não encontrado.");
+
+  const leadId = await getLeadSession();
+  if (leadId !== order.lead_id && !(await isAdmin())) {
+    throw new AppError(403, "FORBIDDEN", "Você não tem acesso a este comprovante.");
+  }
+  if (order.status !== "PAGO") {
+    throw new AppError(409, "ORDER_NOT_PAID", "O comprovante fica disponível depois da confirmação do pagamento.");
+  }
+
+  const lead = await getLeadById(order.lead_id);
+  if (!lead) throw new AppError(404, "ORDER_NOT_FOUND", "Pedido não encontrado.");
+  const pdf = await buildReceiptPdf(order, lead);
+
+  return new Response(new Uint8Array(pdf), {
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="comprovante-${orderNumber(order.id)}.pdf"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
