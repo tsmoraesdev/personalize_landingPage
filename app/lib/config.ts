@@ -22,3 +22,12 @@ export const whatsappGeneralLink = () =>
 
 export const formatPrice = (cents: number) =>
   (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+/** "PZ-000123" — número do pedido exibido ao cliente. */
+export const orderNumber = (id: number) => `PZ-${String(id).padStart(6, "0")}`;
+
+/** Mensagem de confirmação do pedido pelo WhatsApp (abre a conversa com a loja). */
+export const whatsappOrderLink = (number: string, productName: string, amountCents: number) =>
+  whatsappLink(
+    `Olá! Acabei de pagar o pedido ${number} (${productName} — ${formatPrice(amountCents)}). Podem confirmar o recebimento?`,
+  );

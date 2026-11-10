@@ -47,3 +47,5 @@ export const products: Product[] = [
     ],
   },
 ];
+
+export const getProduct = (slug: string): Product | undefined => products.find((p) => p.slug === slug);
