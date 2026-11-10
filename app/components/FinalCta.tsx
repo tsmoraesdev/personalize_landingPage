@@ -13,17 +13,25 @@ export default function FinalCta() {
           <em>Sua agenda.</em>
         </h2>
 
-        <p>Escolha seu modelo e fale com a gente pelo WhatsApp.</p>
+        <p>Escolha seu modelo e compre online, ou fale com a gente pelo WhatsApp.</p>
 
-        <a
-          className="button button-accent final-button"
-          href={whatsappGeneralLink()}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Fazer meu pedido
-          <span>↗</span>
-        </a>
+        <div className="final-actions">
+          <a className="button button-accent final-button" href="#produtos">
+            Comprar online
+            <span>↓</span>
+          </a>
+
+          <a
+            className="button button-ghost final-button"
+            href={whatsappGeneralLink()}
+            target="_blank"
+            rel="noreferrer"
+            data-track="clicou_whatsapp"
+          >
+            Falar no WhatsApp
+            <span>↗</span>
+          </a>
+        </div>
       </Reveal>
     </section>
   );

@@ -9,7 +9,6 @@ export type LeadInput = { name: string; email: string; whatsapp: string };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // 55 + DDD (11–99) + celular (9 dígitos começando em 9) ou fixo (8 dígitos começando em 2–5)
 const BR_PHONE_RE = /^55[1-9][1-9](9\d{8}|[2-5]\d{7})$/;
-// eslint-disable-next-line no-control-regex
 const CONTROL_CHARS_RE = /[\u0000-\u001f\u007f]/;
 
 /** Normaliza para somente dígitos com DDI 55. Retorna null se não for um telefone brasileiro válido. */

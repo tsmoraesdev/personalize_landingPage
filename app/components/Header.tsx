@@ -23,6 +23,7 @@ export default function Header() {
         href={whatsappGeneralLink()}
         target="_blank"
         rel="noreferrer"
+        data-track="clicou_whatsapp"
       >
         WhatsApp ↗
       </a>

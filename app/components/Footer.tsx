@@ -20,6 +20,7 @@ export default function Footer() {
         href={whatsappGeneralLink()}
         target="_blank"
         rel="noreferrer"
+        data-track="clicou_whatsapp"
       >
         Fazer meu pedido
         <span>↗</span>

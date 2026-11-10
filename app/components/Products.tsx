@@ -1,4 +1,5 @@
 import Reveal from "./Reveal";
+import BuyButton from "./checkout/BuyButton";
 import { products } from "../data/products";
 import { formatPrice, whatsappProductLink } from "../lib/config";
 
@@ -17,7 +18,7 @@ export default function Products() {
       <div className="products-grid">
         {products.map((product) => (
           <Reveal className="product-reveal" key={product.slug}>
-            <article className="product-card">
+            <article className="product-card" data-view-track="visualizou_produto" data-product={product.slug}>
               <img src={product.image} alt={product.name} />
 
               <div className="product-body">
@@ -35,21 +36,18 @@ export default function Products() {
                 </div>
 
                 <div className="product-actions">
-                  {/* Passo seguinte: este botão abre o cadastro → OTP → pagamento */}
-                  <a
-                    className="button button-accent"
-                    href={`#pedido`}
-                    data-product={product.slug}
-                  >
+                  <BuyButton productSlug={product.slug}>
                     Comprar agora
                     <span>→</span>
-                  </a>
+                  </BuyButton>
 
                   <a
                     className="product-whatsapp"
                     href={whatsappProductLink(product.name)}
                     target="_blank"
                     rel="noreferrer"
+                    data-track="clicou_whatsapp"
+                    data-product={product.slug}
                   >
                     Tirar dúvidas no WhatsApp ↗
                   </a>
