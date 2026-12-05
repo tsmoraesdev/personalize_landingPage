@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "@fontsource-variable/fraunces/opsz.css";
 import "@fontsource-variable/fraunces/opsz-italic.css";
 import "@fontsource-variable/outfit";
-import "./globals.css";
-import Analytics from "./components/Analytics";
+import "@/app/globals.css";
+import Analytics from "@/frontend/components/Analytics";
 
 export const metadata: Metadata = {
   title: "Personalize | Agendas personalizadas",
