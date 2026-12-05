@@ -2,9 +2,18 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
+// Fronteiras de camadas: frontend -> shared; backend -> shared; app/ (rotas) usa os dois.
+const boundary = (from, patterns, message) => ({
+  files: from,
+  rules: { "no-restricted-imports": ["error", { patterns: patterns.map((group) => ({ group: [group], message })) }] },
+});
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  boundary(["frontend/**/*.{ts,tsx}"], ["@/backend/*", "@/app/api/*"], "O frontend não pode importar o backend: use frontend/lib/api-client (HTTP)."),
+  boundary(["shared/**/*.{ts,tsx}"], ["@/backend/*", "@/frontend/*", "@/app/*"], "shared/ é a base e não depende de nenhuma outra camada."),
+  boundary(["backend/**/*.{ts,tsx}"], ["@/frontend/*"], "O backend não pode importar o frontend."),
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

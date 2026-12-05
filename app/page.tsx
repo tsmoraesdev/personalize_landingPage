@@ -1,12 +1,14 @@
-import Header from "./components/Header";
-import Hero from "./components/Hero";
-import AgendaStack from "./components/AgendaStack";
-import Products from "./components/Products";
-import Manifesto from "./components/Manifesto";
-import ReelSection from "./components/ReelSection";
-import FinalCta from "./components/FinalCta";
-import Footer from "./components/Footer";
-import CheckoutProvider from "./components/checkout/CheckoutProvider";
+import Header from "@/frontend/components/Header";
+import Hero from "@/frontend/components/Hero";
+import AgendaStack from "@/frontend/components/AgendaStack";
+import Products from "@/frontend/components/Products";
+import Manifesto from "@/frontend/components/Manifesto";
+import ReelSection from "@/frontend/components/ReelSection";
+import FinalCta from "@/frontend/components/FinalCta";
+import Footer from "@/frontend/components/Footer";
+import Immersion from "@/frontend/features/immersion/Immersion";
+import ChatWidget from "@/frontend/features/assistant/ChatWidget";
+import CheckoutProvider from "@/frontend/features/checkout/CheckoutProvider";
 
 export default function Home() {
   return (
@@ -21,6 +23,8 @@ export default function Home() {
       <FinalCta />
       <Footer />
       </main>
+      <Immersion />
+      <ChatWidget />
     </CheckoutProvider>
   );
 }

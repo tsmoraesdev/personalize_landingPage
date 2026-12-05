@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import OrderStatus from "./OrderStatus";
+import OrderStatus from "@/frontend/features/order/OrderStatus";
 
 export const metadata: Metadata = {
   title: "Seu pedido | Personalize",

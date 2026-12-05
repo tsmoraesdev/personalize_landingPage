@@ -1,6 +1,6 @@
-import { execute, getPool } from "@/app/lib/db";
-import { upsertLead } from "@/app/lib/services/leads";
-import { setMailerForTests, type MailMessage } from "@/app/lib/services/mail";
+import { execute, getPool } from "@/backend/infra/db";
+import { upsertLead } from "@/backend/services/leads";
+import { setMailerForTests, type MailMessage } from "@/backend/integrations/mail";
 
 export const sentMails: MailMessage[] = [];
 
@@ -16,7 +16,7 @@ export function installFakeMailer(opts: { failNext?: () => boolean } = {}) {
 }
 
 export async function resetDb() {
-  const tables = ["webhook_events", "payments", "orders", "email_verifications", "event_logs", "leads"];
+  const tables = ["webhook_events", "payments", "order_items", "orders", "email_verifications", "event_logs", "leads"];
   await execute("SET FOREIGN_KEY_CHECKS = 0");
   for (const t of tables) await execute(`TRUNCATE TABLE ${t}`);
   await execute("SET FOREIGN_KEY_CHECKS = 1");
