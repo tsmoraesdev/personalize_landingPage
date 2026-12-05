@@ -1,12 +1,12 @@
 import { createHmac } from "node:crypto";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { query } from "@/app/lib/db";
-import { products } from "@/app/data/products";
-import { createCheckout, getOrderByPublicId } from "@/app/lib/services/orders";
-import { nextOrderStatus, processPaymentNotification } from "@/app/lib/services/payments";
-import { setGatewayForTests, verifyMercadoPagoSignature, type MpPayment, type PaymentGateway } from "@/app/lib/services/mercadopago";
-import { sendOtp, verifyOtp } from "@/app/lib/services/otp";
-import { closeDb, createLead, installFakeMailer, lastOtpCode, resetDb, sentMails } from "./helpers";
+import { query } from "@/backend/infra/db";
+import { products } from "@/shared/catalog";
+import { createCheckout, getOrderByPublicId } from "@/backend/services/orders";
+import { nextOrderStatus, processPaymentNotification } from "@/backend/services/payments";
+import { setGatewayForTests, verifyMercadoPagoSignature, type MpPayment, type PaymentGateway } from "@/backend/integrations/mercadopago";
+import { sendOtp, verifyOtp } from "@/backend/services/otp";
+import { closeDb, createLead, installFakeMailer, lastOtpCode, resetDb, sentMails } from "@/tests/helpers";
 
 const product = products[0];
 const payments = new Map<string, MpPayment>();

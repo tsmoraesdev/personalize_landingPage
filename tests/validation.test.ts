@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { maskEmail, normalizeWhatsapp, validateLead, validateOtpCode } from "@/app/lib/validation";
+import { maskEmail, normalizeWhatsapp, validateLead, validateOtpCode } from "@/shared/validation";
 
 describe("validação de lead (RF04)", () => {
   const valid = { name: "  Maria   Souza ", email: " Maria@Example.COM ", whatsapp: "(92) 99999-9999" };

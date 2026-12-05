@@ -1,8 +1,8 @@
-import { AppError } from "@/app/lib/errors";
-import { apiHandler, readJson, requireLeadSession } from "@/app/lib/http";
-import { clientIp, rateLimit } from "@/app/lib/rate-limit";
-import { verifyOtp } from "@/app/lib/services/otp";
-import { validateOtpCode } from "@/app/lib/validation";
+import { AppError } from "@/backend/infra/errors";
+import { apiHandler, readJson, requireLeadSession } from "@/backend/infra/http";
+import { clientIp, rateLimit } from "@/backend/infra/rate-limit";
+import { verifyOtp } from "@/backend/services/otp";
+import { validateOtpCode } from "@/shared/validation";
 
 export const dynamic = "force-dynamic";
 

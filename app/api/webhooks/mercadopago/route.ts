@@ -1,8 +1,8 @@
-import { env } from "@/app/lib/env";
-import { apiHandler, errorResponse } from "@/app/lib/http";
-import { logger } from "@/app/lib/logger";
-import { verifyMercadoPagoSignature } from "@/app/lib/services/mercadopago";
-import { processPaymentNotification } from "@/app/lib/services/payments";
+import { env } from "@/backend/config/env";
+import { apiHandler, errorResponse } from "@/backend/infra/http";
+import { logger } from "@/backend/infra/logger";
+import { verifyMercadoPagoSignature } from "@/backend/integrations/mercadopago";
+import { processPaymentNotification } from "@/backend/services/payments";
 
 export const dynamic = "force-dynamic";
 

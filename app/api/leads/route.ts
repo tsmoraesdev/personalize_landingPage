@@ -1,9 +1,9 @@
-import { apiHandler, readJson, requireAdmin } from "@/app/lib/http";
-import { AppError } from "@/app/lib/errors";
-import { clientIp, rateLimit } from "@/app/lib/rate-limit";
-import { setLeadSession } from "@/app/lib/session";
-import { listLeads, upsertLead } from "@/app/lib/services/leads";
-import { validateLead } from "@/app/lib/validation";
+import { apiHandler, readJson, requireAdmin } from "@/backend/infra/http";
+import { AppError } from "@/backend/infra/errors";
+import { clientIp, rateLimit } from "@/backend/infra/rate-limit";
+import { setLeadSession } from "@/backend/infra/session";
+import { listLeads, upsertLead } from "@/backend/services/leads";
+import { validateLead } from "@/shared/validation";
 
 export const dynamic = "force-dynamic";
 

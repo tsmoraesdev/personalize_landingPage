@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { query } from "@/app/lib/db";
-import { getLeadById } from "@/app/lib/services/leads";
+import { query } from "@/backend/infra/db";
+import { getLeadById } from "@/backend/services/leads";
 import {
   OTP_MAX_ATTEMPTS,
   OTP_RESEND_COOLDOWN_MS,
@@ -9,8 +9,8 @@ import {
   hashOtp,
   sendOtp,
   verifyOtp,
-} from "@/app/lib/services/otp";
-import { closeDb, createLead, installFakeMailer, lastOtpCode, resetDb, sentMails } from "./helpers";
+} from "@/backend/services/otp";
+import { closeDb, createLead, installFakeMailer, lastOtpCode, resetDb, sentMails } from "@/tests/helpers";
 
 const T0 = new Date("2026-01-01T12:00:00.000Z");
 const after = (ms: number) => new Date(T0.getTime() + ms);

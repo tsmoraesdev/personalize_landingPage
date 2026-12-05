@@ -1,6 +1,6 @@
-import { apiHandler, requireLeadSession } from "@/app/lib/http";
-import { clientIp, rateLimit } from "@/app/lib/rate-limit";
-import { sendOtp } from "@/app/lib/services/otp";
+import { apiHandler, requireLeadSession } from "@/backend/infra/http";
+import { clientIp, rateLimit } from "@/backend/infra/rate-limit";
+import { sendOtp } from "@/backend/services/otp";
 
 export const dynamic = "force-dynamic";
 

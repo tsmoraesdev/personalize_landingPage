@@ -1,6 +1,6 @@
-import { apiHandler, requireAdmin } from "@/app/lib/http";
-import { orderNumber } from "@/app/lib/config";
-import { listOrders } from "@/app/lib/services/orders";
+import { apiHandler, requireAdmin } from "@/backend/infra/http";
+import { orderNumber } from "@/shared/format";
+import { listOrders } from "@/backend/services/orders";
 
 export const dynamic = "force-dynamic";
 

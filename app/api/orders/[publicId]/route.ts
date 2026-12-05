@@ -1,8 +1,8 @@
-import { AppError } from "@/app/lib/errors";
-import { apiHandler } from "@/app/lib/http";
-import { orderNumber } from "@/app/lib/config";
-import { clientIp, rateLimit } from "@/app/lib/rate-limit";
-import { getOrderByPublicId } from "@/app/lib/services/orders";
+import { AppError } from "@/backend/infra/errors";
+import { apiHandler } from "@/backend/infra/http";
+import { orderNumber } from "@/shared/format";
+import { clientIp, rateLimit } from "@/backend/infra/rate-limit";
+import { getOrderByPublicId, getOrderItems } from "@/backend/services/orders";
 
 export const dynamic = "force-dynamic";
 
@@ -16,11 +16,14 @@ export const GET = apiHandler<{ params: Promise<{ publicId: string }> }>("orders
   const order = await getOrderByPublicId(publicId);
   if (!order) throw new AppError(404, "ORDER_NOT_FOUND", "Pedido não encontrado.");
 
+  const items = await getOrderItems(order.id);
+
   return Response.json({
     order: {
       id: order.public_id,
       number: orderNumber(order.id),
       product: order.product_name,
+      items: items.map((i) => ({ name: i.product_name, quantity: i.quantity, unitPriceCents: i.unit_price_cents })),
       amountCents: order.amount_cents,
       status: order.status,
       createdAt: order.created_at,

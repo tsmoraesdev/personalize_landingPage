@@ -1,10 +1,10 @@
-import { AppError } from "@/app/lib/errors";
-import { apiHandler } from "@/app/lib/http";
-import { orderNumber } from "@/app/lib/config";
-import { getLeadSession, isAdmin } from "@/app/lib/session";
-import { getLeadById } from "@/app/lib/services/leads";
-import { getOrderByPublicId } from "@/app/lib/services/orders";
-import { buildReceiptPdf } from "@/app/lib/services/pdf";
+import { AppError } from "@/backend/infra/errors";
+import { apiHandler } from "@/backend/infra/http";
+import { orderNumber } from "@/shared/format";
+import { getLeadSession, isAdmin } from "@/backend/infra/session";
+import { getLeadById } from "@/backend/services/leads";
+import { getOrderByPublicId, getOrderItems } from "@/backend/services/orders";
+import { buildReceiptPdf } from "@/backend/integrations/pdf";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,7 @@ export const GET = apiHandler<{ params: Promise<{ publicId: string }> }>("orders
 
   const lead = await getLeadById(order.lead_id);
   if (!lead) throw new AppError(404, "ORDER_NOT_FOUND", "Pedido não encontrado.");
-  const pdf = await buildReceiptPdf(order, lead);
+  const pdf = await buildReceiptPdf(order, lead, await getOrderItems(order.id));
 
   return new Response(new Uint8Array(pdf), {
     headers: {

@@ -1,4 +1,4 @@
-import { query } from "@/app/lib/db";
+import { query } from "@/backend/infra/db";
 
 export const dynamic = "force-dynamic";
 
