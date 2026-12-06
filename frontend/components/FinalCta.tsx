@@ -1,17 +1,14 @@
 import Reveal from "@/frontend/components/Reveal";
+import ScrubText from "@/frontend/components/ScrubText";
 import { whatsappCustomLink } from "@/shared/site";
 
 export default function FinalCta() {
   return (
     <section className="final-cta" id="pedido">
       <Reveal>
-        <span className="hero-overline"></span>
+        <span className="hero-overline">Agora é sua vez</span>
 
-        <h2>
-          Sua ideia.
-          <br />
-          <em>Sua agenda.</em>
-        </h2>
+        <ScrubText lines={[[{ text: "Sua ideia." }], [{ text: "Sua agenda.", em: true }]]} />
 
         <p>Escolha seu modelo, monte o carrinho com quantas agendas quiser e pague online.</p>
 

@@ -1,4 +1,5 @@
 import Reveal from "@/frontend/components/Reveal";
+import ScrubText from "@/frontend/components/ScrubText";
 
 export default function Hero() {
   return (
@@ -8,16 +9,10 @@ export default function Hero() {
 
       <div className="hero-copy">
         <Reveal>
-          <span className="hero-overline"></span>
+          <span className="hero-overline">Personalize</span>
         </Reveal>
 
-        <Reveal className="hero-title-reveal">
-          <h1>
-            Sua rotina.
-            <br />
-            <em>Seu universo.</em>
-          </h1>
-        </Reveal>
+        <ScrubText as="h1" auto lines={[[{ text: "Sua rotina." }], [{ text: "Seu universo.", em: true }]]} />
 
         <Reveal>
           <p>Agendas criadas para carregar aquilo que faz parte de você.</p>
@@ -31,22 +26,11 @@ export default function Hero() {
         </Reveal>
       </div>
 
-      <div className="hero-product-area">
-        <div className="hero-product-stage">
-          <div className="hero-product-frame">
-            <img
-              src="/agendas/agenda-gryffindor.webp"
-              alt="Agenda personalizada"
-            />
-            <i className="tilt-glare" aria-hidden="true" />
-          </div>
-        </div>
-      </div>
 
       <div className="hero-scroll">
-        <span></span>
+        <span>01</span>
         <i />
-        <span></span>
+        <span>SCROLL</span>
       </div>
     </section>
   );

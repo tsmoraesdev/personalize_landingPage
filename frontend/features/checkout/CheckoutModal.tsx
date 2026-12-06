@@ -162,7 +162,7 @@ export default function CheckoutModal({ onClose }: { onClose: () => void }) {
         </button>
 
         <header className="checkout-head">
-          <span className="hero-overline">SEU PEDIDO</span>
+          <span className="hero-overline">Seu pedido</span>
           <h2 id="checkout-title">{count === 1 ? items[0].product.name : `${count} agendas`}</h2>
           <p className="checkout-price">{formatPrice(totalCents)}</p>
         </header>

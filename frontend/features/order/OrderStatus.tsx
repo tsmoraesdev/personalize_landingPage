@@ -131,7 +131,7 @@ export default function OrderStatus({ publicId }: { publicId: string }) {
     return (
       <section className="order-card">
         <div className="order-icon">✔</div>
-        <span className="hero-overline">PAGAMENTO APROVADO</span>
+        <span className="hero-overline">Pagamento aprovado</span>
         <h1>Obrigado pela compra!</h1>
         <p>Enviamos a confirmação e o comprovante em PDF para o seu e-mail.</p>
         {summary}
@@ -169,7 +169,7 @@ export default function OrderStatus({ publicId }: { publicId: string }) {
   return (
     <section className="order-card" aria-live="polite">
       <div className="order-icon is-wait" />
-      <span className="hero-overline">AGUARDANDO CONFIRMAÇÃO</span>
+      <span className="hero-overline">Aguardando confirmação</span>
       <h1>{gaveUp ? "Ainda estamos confirmando" : "Confirmando seu pagamento..."}</h1>
       <p>
         {gaveUp

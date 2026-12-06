@@ -1,17 +1,14 @@
 import Reveal from "@/frontend/components/Reveal";
+import ScrubText from "@/frontend/components/ScrubText";
 import { INSTAGRAM_EMBED_URL, INSTAGRAM_REEL_URL } from "@/shared/site";
 
 export default function ReelSection() {
   return (
     <section className="reel-section" id="video">
       <Reveal className="reel-copy">
-        <span className="hero-overline"></span>
+        <span className="hero-overline">Por trás da Personalize</span>
 
-        <h2>
-          Veja de perto.
-          <br />
-          <em>Conheça nosso universo.</em>
-        </h2>
+        <ScrubText lines={[[{ text: "Veja de perto." }], [{ text: "Conheça nosso universo.", em: true }]]} />
 
         <a
           className="button button-accent"

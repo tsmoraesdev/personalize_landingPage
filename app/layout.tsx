@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/fraunces/opsz.css";
-import "@fontsource-variable/fraunces/opsz-italic.css";
-import "@fontsource-variable/outfit";
+import "@fontsource-variable/montserrat";
+import "@fontsource/playfair-display/500-italic.css";
 import "@/app/globals.css";
 import Analytics from "@/frontend/components/Analytics";
 

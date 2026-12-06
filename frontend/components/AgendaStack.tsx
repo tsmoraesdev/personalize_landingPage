@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Reveal from "@/frontend/components/Reveal";
+import ScrubText from "@/frontend/components/ScrubText";
 import { products } from "@/shared/catalog";
 
 export default function AgendaStack() {
@@ -63,13 +64,9 @@ export default function AgendaStack() {
     >
       <div className="agenda-stack-sticky">
         <Reveal className="stack-heading">
-          <span></span>
+          <span>Uma coleção feita para você</span>
 
-          <h2>
-            Seu universo
-            <br />
-            <em>em papel.</em>
-          </h2>
+          <ScrubText lines={[[{ text: "Seu universo" }], [{ text: "em papel.", em: true }]]} />
         </Reveal>
 
         <div className="agenda-stack" ref={stackRef}>

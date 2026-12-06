@@ -1,4 +1,5 @@
 import Reveal from "@/frontend/components/Reveal";
+import ScrubText from "@/frontend/components/ScrubText";
 import AddToCartButton from "@/frontend/features/checkout/AddToCartButton";
 import { products } from "@/shared/catalog";
 import { formatPrice } from "@/shared/format";
@@ -8,12 +9,8 @@ export default function Products() {
   return (
     <section className="products-section" id="produtos">
       <Reveal className="products-heading">
-        <span className="hero-overline"></span>
-        <h2>
-          Cada agenda,
-          <br />
-          <em>feita pra você.</em>
-        </h2>
+        <span className="hero-overline">Escolha o seu</span>
+        <ScrubText lines={[[{ text: "Cada agenda," }], [{ text: "feita pra você.", em: true }]]} />
       </Reveal>
 
       <div className="products-grid">

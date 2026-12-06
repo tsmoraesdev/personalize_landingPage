@@ -5,7 +5,7 @@ export default function Manifesto() {
   return (
     <section className="manifesto">
       <Reveal>
-        <span className="manifesto-kicker"></span>
+        <span className="manifesto-kicker">Personalize</span>
 
         <ScrubText
           lines={[
