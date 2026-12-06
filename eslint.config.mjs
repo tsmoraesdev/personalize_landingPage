@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
   boundary(["frontend/**/*.{ts,tsx}"], ["@/backend/*", "@/app/api/*"], "O frontend não pode importar o backend: use frontend/lib/api-client (HTTP)."),
   boundary(["shared/**/*.{ts,tsx}"], ["@/backend/*", "@/frontend/*", "@/app/*"], "shared/ é a base e não depende de nenhuma outra camada."),
   boundary(["backend/**/*.{ts,tsx}"], ["@/frontend/*"], "O backend não pode importar o frontend."),
+  // As imagens do site são .webp estáticos já otimizados e usam parallax/tilt em <img>; next/image é opcional.
+  { rules: { "@next/next/no-img-element": "off" } },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

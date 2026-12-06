@@ -199,7 +199,7 @@ describe("webhook (RF17, RF18, RN06, RN07, RN09)", () => {
 
   it("recusa pagamento com valor diferente do pedido (RN08)", async () => {
     const { order } = await newOrder();
-    payments.set("4001", pay(order, { id: "4001", amountCents: 100 }));
+    payments.set("4001", pay(order, { id: "4001", amountCents: order.amount_cents + 1 }));
 
     const result = await processPaymentNotification("4001");
     expect(result).toMatchObject({ result: "ignored", reason: "amount_mismatch" });
