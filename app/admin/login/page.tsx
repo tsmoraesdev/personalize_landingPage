@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/frontend/lib/api-client";
 
 export default function AdminLogin() {
+  const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -14,7 +16,8 @@ export default function AdminLogin() {
     const password = String(new FormData(e.currentTarget).get("password") ?? "");
     try {
       await api("/api/admin/login", { body: { password } });
-      window.location.href = "/admin";
+      router.replace("/admin");
+      router.refresh();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Não foi possível entrar.");
       setBusy(false);
