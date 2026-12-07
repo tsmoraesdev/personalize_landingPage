@@ -42,7 +42,8 @@ const baseHeaders = [
 
 const nextConfig: NextConfig = {
   // Gera .next/standalone: imagem Docker enxuta (ver Dockerfile).
-  output: "standalone",
+  // No Vercel (variável VERCEL=1) o próprio Vercel empacota a aplicação; "standalone" aí quebra o build.
+  output: process.env.VERCEL ? undefined : "standalone",
   poweredByHeader: false,
   // mysql2 e pdfkit usam recursos do Node (fontes .afm, net) que não devem ser empacotados.
   serverExternalPackages: ["mysql2", "pdfkit", "nodemailer"],
