@@ -6,7 +6,7 @@ export default function FinalCta() {
   return (
     <section className="final-cta" id="pedido">
       <Reveal>
-        <span className="hero-overline">Agora é sua vez</span>
+        <span className="hero-overline"></span>
 
         <ScrubText lines={[[{ text: "Sua ideia." }], [{ text: "Sua agenda.", em: true }]]} />
 

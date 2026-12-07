@@ -6,7 +6,7 @@ export default function ReelSection() {
   return (
     <section className="reel-section" id="video">
       <Reveal className="reel-copy">
-        <span className="hero-overline">Por trás da Personalize</span>
+        <span className="hero-overline"></span>
 
         <ScrubText lines={[[{ text: "Veja de perto." }], [{ text: "Conheça nosso universo.", em: true }]]} />
 

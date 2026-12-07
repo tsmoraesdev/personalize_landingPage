@@ -9,7 +9,7 @@ export default function Hero() {
 
       <div className="hero-copy">
         <Reveal>
-          <span className="hero-overline">Personalize</span>
+          <span className="hero-overline"></span>
         </Reveal>
 
         <ScrubText as="h1" auto lines={[[{ text: "Sua rotina." }], [{ text: "Seu universo.", em: true }]]} />
@@ -24,13 +24,6 @@ export default function Hero() {
             <span>↓</span>
           </a>
         </Reveal>
-      </div>
-
-
-      <div className="hero-scroll">
-        <span>01</span>
-        <i />
-        <span>SCROLL</span>
       </div>
     </section>
   );

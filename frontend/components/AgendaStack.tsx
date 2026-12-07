@@ -64,7 +64,7 @@ export default function AgendaStack() {
     >
       <div className="agenda-stack-sticky">
         <Reveal className="stack-heading">
-          <span>Uma coleção feita para você</span>
+          <span></span>
 
           <ScrubText lines={[[{ text: "Seu universo" }], [{ text: "em papel.", em: true }]]} />
         </Reveal>
