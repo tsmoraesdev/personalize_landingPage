@@ -221,6 +221,14 @@ export default function CheckoutModal({ onClose }: { onClose: () => void }) {
               </p>
             )}
 
+            <p className="checkout-consent">
+              Ao continuar, você concorda com a{" "}
+              <a href="/privacidade" target="_blank" rel="noreferrer">
+                Política de Privacidade
+              </a>
+              .
+            </p>
+
             <button className="button button-accent checkout-submit" disabled={busy}>
               {busy ? "Enviando..." : "Continuar"}
               <span>→</span>
@@ -306,6 +314,13 @@ export default function CheckoutModal({ onClose }: { onClose: () => void }) {
             {formError && (
               <p className="form-error" role="alert">
                 {formError}
+              </p>
+            )}
+
+            {process.env.NEXT_PUBLIC_DEMO_MODE === "true" && (
+              <p className="checkout-demo" role="note">
+                <strong>Ambiente de demonstração.</strong> O pagamento está em modo de teste do Mercado Pago: só funciona
+                com uma conta e um cartão de teste, e nenhum valor real é cobrado.
               </p>
             )}
 

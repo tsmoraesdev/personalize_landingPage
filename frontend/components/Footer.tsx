@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { INSTAGRAM_REEL_URL } from "@/shared/site";
 import { StickyCartCta } from "@/frontend/components/CartButtons";
 
@@ -10,6 +11,10 @@ export default function Footer() {
         </a>
 
         <span>© 2026 Personalize</span>
+
+        <Link className="footer-legal" href="/privacidade">
+          Política de privacidade
+        </Link>
 
         <a href={INSTAGRAM_REEL_URL} target="_blank" rel="noreferrer">
           Instagram ↗

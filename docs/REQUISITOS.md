@@ -17,4 +17,4 @@
 | RN01 pagamento só com e-mail verificado | `orders.ts` | "bloqueia pagamento sem e-mail verificado" |
 | RN06–RN09 webhook/idempotência/valor/e-mail | `payments.ts`, `confirmation.ts` | idem |
 | RNF03 hash do OTP · RNF04 env · RNF05 erros | `otp.ts`, `env.ts`, `http.ts` | `tests/otp.test.ts` |
-| RNF08/09 Docker | `Dockerfile`, `compose.yaml` | CI (build) |
+| RNF08/09 Docker | `Dockerfile`, `docker-compose.yml` | CI (build) |

@@ -636,6 +636,16 @@ em {
   color: var(--cyan);
 }
 
+.footer-legal {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-legal:hover {
+  color: var(--ink);
+}
+
 /* botão fixo do celular (escondido no computador) */
 .mobile-sticky-cta {
   display: none;
@@ -1181,6 +1191,83 @@ button.button:disabled {
   text-align: center;
   font-size: 0.82rem;
   color: var(--muted);
+}
+
+.checkout-consent {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.checkout-consent a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.checkout-demo {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--lilac) 45%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--lilac) 10%, transparent);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+/* página de política de privacidade */
+.legal-page {
+  min-height: 100svh;
+  padding: clamp(24px, 6vw, 72px) var(--pad-x);
+  display: flex;
+  justify-content: center;
+}
+
+.legal-card {
+  width: min(100%, 46rem);
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.legal-card h1 {
+  margin: 18px 0 4px;
+  color: var(--ink);
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.1;
+}
+
+.legal-card h2 {
+  margin: 34px 0 8px;
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+
+.legal-card ul {
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+
+.legal-card li {
+  margin-bottom: 6px;
+}
+
+.legal-card strong {
+  color: var(--ink);
+}
+
+.legal-card a {
+  color: var(--cyan);
+}
+
+.legal-updated {
+  margin: 0 0 22px;
+  font-size: 0.85rem;
+}
+
+.legal-back {
+  display: inline-block;
+  font-size: 0.9rem;
 }
 
 /* página do pedido */
