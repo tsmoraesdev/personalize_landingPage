@@ -20,6 +20,9 @@ const gateway: PaymentGateway = {
     if (failPreference) throw new Error("mp down");
     return { id: `pref-${preferenceCalls}`, initPoint: `https://mp.test/checkout/${input.orderPublicId}` };
   },
+  async createPixPayment() {
+    throw new Error("Pix não usado neste teste");
+  },
   async getPayment(id) {
     return payments.get(id) ?? null;
   },

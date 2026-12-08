@@ -1709,3 +1709,15 @@ html.immersive .immersion-light { opacity: 1; }
 @media (max-width: 760px) {
   .immersion-grain { opacity: 0.05; animation: none; }
 }
+
+/* Pix no modal de compra */
+.pix-step { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.pix-title { font-weight: 600; color: var(--ink); }
+.pix-qr { width: 220px; height: 220px; border-radius: 12px; background: #fff; padding: 8px; }
+.pix-or { color: var(--muted); font-size: 0.9rem; }
+.pix-copy { display: flex; gap: 8px; width: 100%; }
+.pix-copy input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 0.8rem; }
+.pix-wait { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
+.pix-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--cyan); animation: pix-pulse 1.4s ease-in-out infinite; }
+@keyframes pix-pulse { 50% { opacity: 0.25; transform: scale(0.7); } }
+@media (prefers-reduced-motion: reduce) { .pix-dot { animation: none; } }

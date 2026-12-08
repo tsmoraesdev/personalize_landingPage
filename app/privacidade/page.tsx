@@ -40,7 +40,7 @@ export default function Privacidade() {
           </li>
         </ul>
         <p>
-          Não coletamos nem armazenamos os dados do seu cartão. O pagamento é feito no ambiente do Mercado Pago.
+          Não coletamos nem armazenamos os dados do seu cartão. O pagamento é feito no ambiente do Mercado Pago. Para pagar com Pix pedimos seu CPF: ele é enviado ao Mercado Pago apenas para gerar o Pix e não é gravado em nossa base.
         </p>
 
         <h2>Para que usamos os dados</h2>

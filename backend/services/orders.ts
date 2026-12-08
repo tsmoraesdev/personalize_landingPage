@@ -94,6 +94,70 @@ const REUSE_WINDOW_MS = 24 * 60 * 60_000;
  *  - clicar duas vezes não gera pedidos duplicados: um pedido PENDENTE recente com o mesmo
  *    carrinho (e mesmo valor) é reaproveitado.
  */
+async function insertPendingOrder(
+  leadId: number,
+  lines: CartLine[],
+  totalCents: number,
+  key: string,
+  summary: { slug: string; name: string },
+  now: Date,
+): Promise<{ orderId: number; publicId: string }> {
+  const publicId = randomUUID();
+  const orderId = await withTransaction(async (conn) => {
+    const insert = await execute(
+      "INSERT INTO orders (public_id, lead_id, product_slug, product_name, amount_cents, cart_key, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'PENDENTE', ?)",
+      [publicId, leadId, summary.slug, summary.name, totalCents, key, now],
+      conn,
+    );
+    for (const l of lines) {
+      await execute(
+        "INSERT INTO order_items (order_id, product_slug, product_name, unit_price_cents, quantity) VALUES (?, ?, ?, ?, ?)",
+        [insert.insertId, l.slug, l.name, l.unitPriceCents, l.quantity],
+        conn,
+      );
+    }
+    return insert.insertId;
+  });
+  return { orderId, publicId };
+}
+
+/** O Pix vale 45 minutos; um pedido pendente só é reaproveitado nos primeiros 40. */
+export const PIX_TTL_MS = 45 * 60_000;
+const PIX_REUSE_MS = 40 * 60_000;
+
+/**
+ * Pedido para pagar com Pix: reaproveita o pedido PENDENTE do mesmo carrinho (se for recente) ou cria um novo.
+ * Não cria link de pagamento do Mercado Pago. O valor sempre vem do catálogo do servidor (RN01, RN08).
+ */
+export async function findOrCreatePixOrder(leadId: number, cart: string | CartItemInput[], now: Date = new Date()) {
+  const lead = await requireLead(leadId);
+  if (!lead.email_verified) {
+    throw new AppError(403, "EMAIL_NOT_VERIFIED", "Confirme seu e-mail com o código antes de pagar.");
+  }
+  const { lines, totalCents } = buildCart(cart);
+  const key = cartKey(lines);
+  const summary = summarizeCart(lines);
+
+  const since = new Date(now.getTime() - PIX_REUSE_MS);
+  const existing = await queryOne<Order>(
+    `SELECT ${COLUMNS} FROM orders
+     WHERE lead_id = ? AND cart_key = ? AND status = 'PENDENTE' AND amount_cents = ? AND created_at > ?
+     ORDER BY id DESC LIMIT 1`,
+    [leadId, key, totalCents, since],
+  );
+  if (existing) return { order: existing, lead, summary, created: false };
+
+  const { orderId } = await insertPendingOrder(leadId, lines, totalCents, key, summary, now);
+  await logger.info("order.created", "Pedido criado (Pix)", {
+    orderId,
+    order: orderNumber(orderId),
+    items: lines.map((l) => `${l.slug}x${l.quantity}`),
+    amountCents: totalCents,
+  });
+  const order = (await getOrderById(orderId)) as Order;
+  return { order, lead, summary, created: true };
+}
+
 export async function createCheckout(leadId: number, cart: string | CartItemInput[], now: Date = new Date()) {
   const lead = await requireLead(leadId);
   if (!lead.email_verified) {
@@ -116,22 +180,7 @@ export async function createCheckout(leadId: number, cart: string | CartItemInpu
     return { order: existing, initPoint: existing.mp_init_point as string, reused: true };
   }
 
-  const publicId = randomUUID();
-  const orderId = await withTransaction(async (conn) => {
-    const insert = await execute(
-      "INSERT INTO orders (public_id, lead_id, product_slug, product_name, amount_cents, cart_key, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'PENDENTE', ?)",
-      [publicId, leadId, summary.slug, summary.name, totalCents, key, now],
-      conn,
-    );
-    for (const l of lines) {
-      await execute(
-        "INSERT INTO order_items (order_id, product_slug, product_name, unit_price_cents, quantity) VALUES (?, ?, ?, ?, ?)",
-        [insert.insertId, l.slug, l.name, l.unitPriceCents, l.quantity],
-        conn,
-      );
-    }
-    return insert.insertId;
-  });
+  const { orderId, publicId } = await insertPendingOrder(leadId, lines, totalCents, key, summary, now);
 
   try {
     const pref = await getGateway().createPreference({

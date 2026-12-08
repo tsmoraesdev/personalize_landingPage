@@ -18,6 +18,9 @@ const gateway: PaymentGateway = {
     lastPreference = input;
     return { id: `pref-${calls}`, initPoint: `https://mp.test/checkout/${input.orderPublicId}` };
   },
+  async createPixPayment() {
+    throw new Error("Pix não usado neste teste");
+  },
   async getPayment(id) {
     return payments.get(id) ?? null;
   },

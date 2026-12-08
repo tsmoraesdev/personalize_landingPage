@@ -27,8 +27,30 @@ export type PreferenceInput = {
   payerEmail: string;
 };
 
+export type PixInput = {
+  orderPublicId: string;
+  amountCents: number;
+  description: string;
+  payerEmail: string;
+  payerFirstName: string;
+  payerLastName: string;
+  /** CPF só com dígitos: vai direto ao Mercado Pago e nunca é guardado nem registrado em log. */
+  payerCpf: string;
+  expiresAt: Date;
+};
+
+export type PixResult = {
+  paymentId: string;
+  /** código "copia e cola" */
+  qrCode: string;
+  /** imagem PNG do QR Code, em base64 */
+  qrCodeBase64: string;
+};
+
 export interface PaymentGateway {
   createPreference(input: PreferenceInput): Promise<{ id: string; initPoint: string }>;
+  /** Cria um pagamento Pix e devolve o QR Code. Repetir a chamada para o mesmo pedido devolve o mesmo Pix (idempotência). */
+  createPixPayment(input: PixInput): Promise<PixResult>;
   /** Consulta o pagamento direto na API do Mercado Pago (fonte da verdade — RF17/RF18). null = não existe. */
   getPayment(id: string): Promise<MpPayment | null>;
 }
@@ -73,6 +95,37 @@ const realGateway: PaymentGateway = {
     const initPoint = pref.init_point;
     if (!pref.id || !initPoint) throw new Error("Resposta inválida do Mercado Pago (sem init_point)");
     return { id: pref.id, initPoint };
+  },
+
+  async createPixPayment(input) {
+    const appUrl = env.appUrl;
+    const isHttps = appUrl.startsWith("https://");
+    const payment = await new Payment(client()).create({
+      body: {
+        transaction_amount: input.amountCents / 100,
+        description: input.description,
+        payment_method_id: "pix",
+        external_reference: input.orderPublicId,
+        // formato ISO 8601 com deslocamento, como pede o Mercado Pago
+        date_of_expiration: input.expiresAt.toISOString().replace("Z", "+00:00"),
+        payer: {
+          email: input.payerEmail,
+          first_name: input.payerFirstName,
+          last_name: input.payerLastName,
+          identification: { type: "CPF", number: input.payerCpf },
+        },
+        // O webhook só funciona com URL pública (https).
+        ...(isHttps ? { notification_url: `${appUrl}/api/webhooks/mercadopago` } : {}),
+      },
+      // Mesma chave para o mesmo pedido: se o cliente repetir o pedido, o Mercado Pago devolve o mesmo Pix.
+      requestOptions: { idempotencyKey: `pix-${input.orderPublicId}` },
+    });
+
+    const data = payment.point_of_interaction?.transaction_data;
+    if (!payment.id || !data?.qr_code || !data?.qr_code_base64) {
+      throw new Error("Resposta inválida do Mercado Pago (sem QR Code Pix)");
+    }
+    return { paymentId: String(payment.id), qrCode: data.qr_code, qrCodeBase64: data.qr_code_base64 };
   },
 
   async getPayment(id) {

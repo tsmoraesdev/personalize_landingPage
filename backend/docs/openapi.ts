@@ -48,6 +48,14 @@ export const openapi = {
         responses: { "200": { description: "URL do checkout" }, "403": err, "404": err, "502": err },
       },
     },
+    "/api/payments/pix": {
+      post: {
+        tags: ["Compra"], summary: "Gera o QR Code Pix do carrinho",
+        description: "Exige e-mail verificado. Preço e total vêm do catálogo do servidor. O CPF é enviado ao Mercado Pago e não é guardado. O pedido só vira PAGO pelo webhook; consulte GET /api/orders/{publicId} para acompanhar.",
+        requestBody: { required: true, content: json({ type: "object", required: ["items", "cpf"], properties: { cpf: { type: "string", example: "123.456.789-09" }, items: { type: "array", items: { type: "object", required: ["productSlug"], properties: { productSlug: { type: "string", example: "agenda-gryffindor" }, quantity: { type: "integer", minimum: 1, maximum: 10, example: 1 } } } } } }) },
+        responses: { "200": { description: "Pedido e Pix (qrCode, qrCodeBase64, expiresAt)" }, "400": err, "403": err, "429": err, "502": err },
+      },
+    },
     "/api/orders/{publicId}": {
       get: { tags: ["Compra"], summary: "Status do pedido (público, pelo id secreto)", parameters: [{ name: "publicId", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Pedido" }, "404": err } },
     },

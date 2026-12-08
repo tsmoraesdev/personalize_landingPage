@@ -27,6 +27,19 @@ export function isValidEmail(email: string): boolean {
   return email.length <= 190 && EMAIL_RE.test(email) && !email.includes("..");
 }
 
+/** CPF só com dígitos, se os dois dígitos verificadores baterem; null se inválido. */
+export function normalizeCpf(raw: string): string | null {
+  const d = raw.replace(/\D/g, "");
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return null;
+  const check = (len: number) => {
+    let sum = 0;
+    for (let i = 0; i < len; i++) sum += Number(d[i]) * (len + 1 - i);
+    const r = (sum * 10) % 11;
+    return r === 10 ? 0 : r;
+  };
+  return check(9) === Number(d[9]) && check(10) === Number(d[10]) ? d : null;
+}
+
 const asString = (v: unknown) => (typeof v === "string" ? v : "");
 
 export function validateLead(input: unknown): Validated<LeadInput> {
