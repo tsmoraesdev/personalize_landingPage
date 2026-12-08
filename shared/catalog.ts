@@ -14,7 +14,7 @@ export const products: Product[] = [
     slug: "agenda-gryffindor",
     name: "Agenda Gryffindor",
     image: "/agendas/agenda-gryffindor.webp",
-    priceCents: 100,
+    priceCents: 1,
     description: "Para quem vive a magia todos os dias.",
     benefits: [
       "Capa com a arte do seu universo",
@@ -26,7 +26,7 @@ export const products: Product[] = [
     slug: "caderno-terapeutico-manuela",
     name: "Caderno Terapêutico Manuela",
     image: "/agendas/agenda-manuela.webp",
-    priceCents: 8990,
+    priceCents: 3,
     description: "Um espaço calmo para organizar a rotina e os sentimentos.",
     benefits: [
       "Capa personalizada com seu nome",
